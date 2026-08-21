@@ -33,8 +33,11 @@ watch(filters, () => { loadLoans() }, { deep: true })
 
 onMounted(() => {
   loadLoans()
-  setInterval(loadLoans, 5000)
   window.addEventListener('resize', handleResize)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('resize', handleResize) 
 })
 
 const totalOutstanding = computed(() => {
