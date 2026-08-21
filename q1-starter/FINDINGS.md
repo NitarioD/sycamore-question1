@@ -55,3 +55,14 @@ const totalOutstanding = computed(() => {
   </div>
 </template>
 ```
+
+### 4. Installment amount displayed incorrect value due to wrong field reference
+- **Severity:** Medium
+- **Who it hurts and how:** Users viewing loan details in the modal were seeing the NAN instead of the installment amount. 
+- **Cause:** The modal template referenced loan.installment_amount_kobo for the installment amount instead of loan.amount_kobo. 
+
+- **My fix:** Updated the field reference in the modal template to use the correct property:
+
+```
+<p>Installment: {{ formatNaira(loan.amount_kobo / 100) }}</p>
+```

@@ -101,7 +101,7 @@ async function pay(loan) {
           <h3>{{ loan.label }}</h3>
           <p>Status: {{ loan.status }}</p>
           <p>Due: {{ loan.schedule?.next_due }}</p>
-          <p>Installment: {{ formatNaira(loan.installment_amount_kobo / 100) }}</p>
+          <p>Installment: {{ formatNaira(loan.amount_kobo / 100) }}</p>
         </div>
       </template>
     </div>
