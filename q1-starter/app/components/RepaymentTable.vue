@@ -43,7 +43,9 @@ onUnmounted(() => {
 const totalOutstanding = computed(() => {
   let total = 0
   for (const loan of loans.value) {
-    total += parseFloat(loan.amount_kobo) / 100
+    if (loan.status !== "paid") {
+      total += parseFloat(loan.amount_kobo) / 100
+    }
   }
   return total.toFixed(2)
 })
