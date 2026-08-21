@@ -33,3 +33,25 @@ const totalOutstanding = computed(() => {
   return total.toFixed(2)
 })
 ```
+
+### 3. Modal expansion shows wrong loan after filtering due to index-based identification
+- **Severity:** Medium
+- **Who it hurts and how:** Users who apply search filters or sorting on the repayments table—clicking on a row opens the modal for the wrong loan because the expanded row is tracked by array index (i) rather than a unique identifier. As the filtered list (visibleLoans) changes, indices shift, causing confusion and potential data entry errors when users view or interact with the wrong loan details.
+- **Cause:** The v-for directive used the loop index i as the :key and also stored it in expandedRow when a row was clicked. Since visibleLoans is a computed array that changes based on search filters, the index of any given loan changes when the list is filtered, sorted, or paginated. This creates a mismatch between the stored index and the actual loan the user intended to view.
+
+- **My fix:** Replaced index-based identification with the loan's unique `id` property:
+
+- *Before* `v-for="(loan, i) in visibleLoans" :key="i"` with `@click="expandedRow = i"`
+- *After:* `v-for="loan in visibleLoans" :key="loan.id"` with `@click="expandedRow = loan.id"`
+- Updated the modal template to find the loan by `id` instead of array index (`visibleLoans[expandedRow]` → lookup by `loan.id`)
+
+```
+<template v-for="loan in visibleLoans" :key="loan.id">
+  <div v-if="expandedRow === loan.id">
+    <h3>{{ loan.label }}</h3>
+    <p>Status: {{ loan.status }}</p>
+    <p>Due: {{ loan.schedule?.next_due }}</p>
+    <p>Installment: {{ formatNaira(loan.installment_amount_kobo / 100) }}</p>
+  </div>
+</template>
+```

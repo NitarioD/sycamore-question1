@@ -82,7 +82,7 @@ async function pay(loan) {
 
     <table>
       <tbody>
-        <tr v-for="(loan, i) in visibleLoans" :key="i" @click="expandedRow = i">
+        <tr v-for="loan in visibleLoans" :key="loan.id" @click="expandedRow = loan.id">
           <td>{{ loan.label }}</td>
           <td v-html="loan.description"></td>
           <td>{{ formatNaira(loan.amount_kobo / 100) }}</td>
@@ -96,10 +96,14 @@ async function pay(loan) {
 
     <div v-if="expandedRow !== null" class="modal">
       <div class="close" @click="expandedRow = null">×</div>
-      <h3>{{ visibleLoans[expandedRow].label }}</h3>
-      <p>Status: {{ visibleLoans[expandedRow].status }}</p>
-      <p>Due: {{ visibleLoans[expandedRow].schedule?.next_due }}</p>
-      <p>Installment: {{ formatNaira(visibleLoans[expandedRow].installment_amount_kobo / 100) }}</p>
+      <template v-for="loan in visibleLoans" :key="loan.id">
+        <div v-if="expandedRow === loan.id">
+          <h3>{{ loan.label }}</h3>
+          <p>Status: {{ loan.status }}</p>
+          <p>Due: {{ loan.schedule?.next_due }}</p>
+          <p>Installment: {{ formatNaira(loan.installment_amount_kobo / 100) }}</p>
+        </div>
+      </template>
     </div>
   </div>
 </template>
