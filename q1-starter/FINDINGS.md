@@ -66,3 +66,18 @@ const totalOutstanding = computed(() => {
 ```
 <p>Installment: {{ formatNaira(loan.amount_kobo / 100) }}</p>
 ```
+
+## Things I noticed but deliberately did not fix
+### Malicious image tag in loan description (ln_05 - Emeka Obi)
+The description field for loan ln_05 contains an HTML image tag with an onerror attribute that executes JavaScript (document.title='xss'):
+```
+"description": "Seasonal stock <img src=x onerror=\"document.title='xss'\">"
+```
+- **Why I left it:** This is a server-side data issue—the malicious HTML is stored in the database and returned by the API. My scope was strictly limited to frontend bug fixes (the modal expansion and installment amount issues). Fixing this would require sanitizing the data either at the API level before it's sent to the client or by stripping HTML from the database entirely. Since I was not authorized to modify the backend code or database, and sanitizing it in the frontend would only be a band-aid that doesn't address the root cause, I chose to leave it. A proper fix would require backend sanitization or, at minimum, a frontend sanitization utility (like DOMPurify) that would need to be implemented as a separate initiative.
+
+## Where I used AI
+- I used deepseek to craft the FINDINGS.md enteries when I noticed and fixed a bug using the approved format so as to save time. I gave it the contexts(errors identified and fix)
+## At least one place where its answer was wrong or I rejected it, and why
+- It gave me a wrong cause in bug 4
+"The modal template referenced loan.amount_kobo for the installment amount instead of loan.installment_amount_kobo. While amount_kobo represents the total loan principal, installment_amount_kobo is the specific per-period payment the user needs to make."
+I rejected it because it swapped the bug for the fix
